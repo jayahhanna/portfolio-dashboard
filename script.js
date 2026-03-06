@@ -1,6 +1,10 @@
 // Store all investments in an array
 const investments = [];
 
+// Track which row is currently being edited (only one row at a time)
+let editingIndex = null;
+let originalRowData = null;
+
 // Grab elements we need from the page
 const form = document.getElementById("investment-form");
 const message = document.getElementById("message");
@@ -21,7 +25,7 @@ function formatCurrency(value) {
   return `$${value.toFixed(2)}`;
 }
 
-// Validate form input before adding an investment
+// Validate form/row input before adding or saving an investment
 function validateInputs(name, shares, purchasePrice, currentPrice) {
   if (!name.trim()) {
     return "Please enter an investment name.";
@@ -53,6 +57,27 @@ function createRow(investment, index) {
 
   const row = document.createElement("tr");
 
+  // If this row is in edit mode, show input fields + Save + Cancel
+  if (editingIndex === index) {
+    row.innerHTML = `
+      <td><input type="text" class="row-input edit-name" value="${investment.name}" /></td>
+      <td><input type="number" class="row-input edit-shares" min="0" step="any" value="${investment.shares}" /></td>
+      <td><input type="number" class="row-input edit-purchase" min="0" step="any" value="${investment.purchasePrice}" /></td>
+      <td><input type="number" class="row-input edit-current" min="0" step="any" value="${investment.currentPrice}" /></td>
+      <td>${formatCurrency(totalCost)}</td>
+      <td>${formatCurrency(currentValue)}</td>
+      <td class="${gainLossClass}">${formatCurrency(gainLoss)}</td>
+      <td>
+        <div class="action-buttons">
+          <button class="save-btn" data-index="${index}">Save</button>
+          <button class="cancel-btn" data-index="${index}">Cancel</button>
+        </div>
+      </td>
+    `;
+    return row;
+  }
+
+  // Default row view: Edit + Delete buttons
   row.innerHTML = `
     <td>${investment.name}</td>
     <td>${investment.shares}</td>
@@ -61,7 +86,12 @@ function createRow(investment, index) {
     <td>${formatCurrency(totalCost)}</td>
     <td>${formatCurrency(currentValue)}</td>
     <td class="${gainLossClass}">${formatCurrency(gainLoss)}</td>
-    <td><button class="delete-btn" data-index="${index}">Delete</button></td>
+    <td>
+      <div class="action-buttons">
+        <button class="edit-btn" data-index="${index}">Edit</button>
+        <button class="delete-btn" data-index="${index}">Delete</button>
+      </div>
+    </td>
   `;
 
   return row;
@@ -109,6 +139,62 @@ function clearInputs() {
   nameInput.focus();
 }
 
+// Start editing one row and keep a copy in case user clicks Cancel
+function startEditingRow(index) {
+  editingIndex = index;
+  originalRowData = { ...investments[index] };
+  message.textContent = "";
+  renderTable();
+}
+
+// Save edited values back into the investments array
+function saveEditedRow(index) {
+  const row = portfolioBody.querySelectorAll("tr")[index];
+
+  const editedName = row.querySelector(".edit-name").value;
+  const editedShares = parseFloat(row.querySelector(".edit-shares").value);
+  const editedPurchasePrice = parseFloat(row.querySelector(".edit-purchase").value);
+  const editedCurrentPrice = parseFloat(row.querySelector(".edit-current").value);
+
+  const validationError = validateInputs(
+    editedName,
+    editedShares,
+    editedPurchasePrice,
+    editedCurrentPrice
+  );
+
+  if (validationError) {
+    message.textContent = validationError;
+    return;
+  }
+
+  investments[index] = {
+    name: editedName.trim(),
+    shares: editedShares,
+    purchasePrice: editedPurchasePrice,
+    currentPrice: editedCurrentPrice
+  };
+
+  editingIndex = null;
+  originalRowData = null;
+  message.textContent = "";
+
+  renderTable();
+  updateSummary();
+}
+
+// Cancel editing and restore the original row values
+function cancelEditingRow(index) {
+  if (originalRowData) {
+    investments[index] = { ...originalRowData };
+  }
+
+  editingIndex = null;
+  originalRowData = null;
+  message.textContent = "";
+  renderTable();
+}
+
 // Handle form submit (Add Investment)
 form.addEventListener("submit", (event) => {
   event.preventDefault();
@@ -142,16 +228,43 @@ form.addEventListener("submit", (event) => {
   clearInputs();
 });
 
-// Handle delete button clicks using event delegation
+// Handle table button clicks using event delegation
 portfolioBody.addEventListener("click", (event) => {
-  if (!event.target.classList.contains("delete-btn")) return;
+  const target = event.target;
 
-  const rowIndex = parseInt(event.target.dataset.index, 10);
+  if (!(target instanceof HTMLButtonElement)) {
+    return;
+  }
 
-  // Remove one item at rowIndex
-  investments.splice(rowIndex, 1);
+  const rowIndex = parseInt(target.dataset.index, 10);
 
-  // Re-render table and summary
-  renderTable();
-  updateSummary();
+  if (target.classList.contains("edit-btn")) {
+    startEditingRow(rowIndex);
+    return;
+  }
+
+  if (target.classList.contains("save-btn")) {
+    saveEditedRow(rowIndex);
+    return;
+  }
+
+  if (target.classList.contains("cancel-btn")) {
+    cancelEditingRow(rowIndex);
+    return;
+  }
+
+  if (target.classList.contains("delete-btn")) {
+    // Remove one item at rowIndex
+    investments.splice(rowIndex, 1);
+
+    // If deleted row was being edited, reset edit state
+    if (editingIndex === rowIndex) {
+      editingIndex = null;
+      originalRowData = null;
+    }
+
+    // Re-render table and summary
+    renderTable();
+    updateSummary();
+  }
 });
