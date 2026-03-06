@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Investment Portfolio Dashboard</title>
+
+  <!-- Link to external CSS -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <!-- Dashboard title -->
+    <header class="header-card">
+      <h1>Personal Investment Portfolio Dashboard</h1>
+      <p class="subtitle">Track your investments, values, and gains in one simple place.</p>
+    </header>
+
+    <!-- Input card -->
+    <section class="card">
+      <h2>Add Investment</h2>
+
+      <!-- Validation message appears here -->
+      <p id="message" class="message" aria-live="polite"></p>
+
+      <!-- Form for new investment -->
+      <form id="investment-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Stock / Investment Name</label>
+            <input type="text" id="name" placeholder="e.g., Apple (AAPL)" />
+          </div>
+
+          <div class="field">
+            <label for="shares">Number of Shares</label>
+            <input type="number" id="shares" min="0" step="any" placeholder="e.g., 10" />
+          </div>
+
+          <div class="field">
+            <label for="purchase-price">Purchase Price ($)</label>
+            <input type="number" id="purchase-price" min="0" step="any" placeholder="e.g., 120.50" />
+          </div>
+
+          <div class="field">
+            <label for="current-price">Current Price ($)</label>
+            <input type="number" id="current-price" min="0" step="any" placeholder="e.g., 145.20" />
+          </div>
+        </div>
+
+        <button type="submit" class="primary-btn">Add Investment</button>
+      </form>
+    </section>
+
+    <!-- Summary card -->
+    <section class="card">
+      <h2>Portfolio Summary</h2>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="label">Total Invested</span>
+          <strong id="total-invested">$0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">Total Current Value</span>
+          <strong id="total-current">$0.00</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">Total Portfolio Gain / Loss</span>
+          <strong id="total-gain-loss">$0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Investments table card -->
+    <section class="card">
+      <h2>Investments</h2>
+      <div class="table-wrap">
+        <table id="portfolio-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Shares</th>
+              <th>Purchase Price</th>
+              <th>Current Price</th>
+              <th>Total Cost</th>
+              <th>Current Value</th>
+              <th>Gain / Loss</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="portfolio-body">
+            <!-- Rows are added with JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Link to external JavaScript -->
+  <script src="script.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,157 @@
+// Store all investments in an array
+const investments = [];
+
+// Grab elements we need from the page
+const form = document.getElementById("investment-form");
+const message = document.getElementById("message");
+const portfolioBody = document.getElementById("portfolio-body");
+
+const totalInvestedEl = document.getElementById("total-invested");
+const totalCurrentEl = document.getElementById("total-current");
+const totalGainLossEl = document.getElementById("total-gain-loss");
+
+// Input fields
+const nameInput = document.getElementById("name");
+const sharesInput = document.getElementById("shares");
+const purchasePriceInput = document.getElementById("purchase-price");
+const currentPriceInput = document.getElementById("current-price");
+
+// Helper: format a number as currency
+function formatCurrency(value) {
+  return `$${value.toFixed(2)}`;
+}
+
+// Validate form input before adding an investment
+function validateInputs(name, shares, purchasePrice, currentPrice) {
+  if (!name.trim()) {
+    return "Please enter an investment name.";
+  }
+
+  if (isNaN(shares) || shares <= 0) {
+    return "Number of shares must be greater than 0.";
+  }
+
+  if (isNaN(purchasePrice) || purchasePrice <= 0) {
+    return "Purchase price must be greater than 0.";
+  }
+
+  if (isNaN(currentPrice) || currentPrice <= 0) {
+    return "Current price must be greater than 0.";
+  }
+
+  return "";
+}
+
+// Build one table row for a single investment
+function createRow(investment, index) {
+  const totalCost = investment.shares * investment.purchasePrice;
+  const currentValue = investment.shares * investment.currentPrice;
+  const gainLoss = currentValue - totalCost;
+
+  // Decide green (gain) or red (loss)
+  const gainLossClass = gainLoss >= 0 ? "gain" : "loss";
+
+  const row = document.createElement("tr");
+
+  row.innerHTML = `
+    <td>${investment.name}</td>
+    <td>${investment.shares}</td>
+    <td>${formatCurrency(investment.purchasePrice)}</td>
+    <td>${formatCurrency(investment.currentPrice)}</td>
+    <td>${formatCurrency(totalCost)}</td>
+    <td>${formatCurrency(currentValue)}</td>
+    <td class="${gainLossClass}">${formatCurrency(gainLoss)}</td>
+    <td><button class="delete-btn" data-index="${index}">Delete</button></td>
+  `;
+
+  return row;
+}
+
+// Render all rows in the table
+function renderTable() {
+  // Clear table body first
+  portfolioBody.innerHTML = "";
+
+  // Add each investment as a row
+  investments.forEach((investment, index) => {
+    const row = createRow(investment, index);
+    portfolioBody.appendChild(row);
+  });
+}
+
+// Recalculate and display summary totals
+function updateSummary() {
+  let totalInvested = 0;
+  let totalCurrent = 0;
+
+  investments.forEach((investment) => {
+    totalInvested += investment.shares * investment.purchasePrice;
+    totalCurrent += investment.shares * investment.currentPrice;
+  });
+
+  const totalGainLoss = totalCurrent - totalInvested;
+
+  totalInvestedEl.textContent = formatCurrency(totalInvested);
+  totalCurrentEl.textContent = formatCurrency(totalCurrent);
+  totalGainLossEl.textContent = formatCurrency(totalGainLoss);
+
+  // Color summary gain/loss
+  totalGainLossEl.classList.remove("gain", "loss");
+  totalGainLossEl.classList.add(totalGainLoss >= 0 ? "gain" : "loss");
+}
+
+// Clear form fields after successful add
+function clearInputs() {
+  nameInput.value = "";
+  sharesInput.value = "";
+  purchasePriceInput.value = "";
+  currentPriceInput.value = "";
+  nameInput.focus();
+}
+
+// Handle form submit (Add Investment)
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const name = nameInput.value;
+  const shares = parseFloat(sharesInput.value);
+  const purchasePrice = parseFloat(purchasePriceInput.value);
+  const currentPrice = parseFloat(currentPriceInput.value);
+
+  const validationError = validateInputs(name, shares, purchasePrice, currentPrice);
+
+  if (validationError) {
+    message.textContent = validationError;
+    return;
+  }
+
+  // Clear validation message if input is valid
+  message.textContent = "";
+
+  // Add new investment object to array
+  investments.push({
+    name: name.trim(),
+    shares,
+    purchasePrice,
+    currentPrice
+  });
+
+  // Update UI
+  renderTable();
+  updateSummary();
+  clearInputs();
+});
+
+// Handle delete button clicks using event delegation
+portfolioBody.addEventListener("click", (event) => {
+  if (!event.target.classList.contains("delete-btn")) return;
+
+  const rowIndex = parseInt(event.target.dataset.index, 10);
+
+  // Remove one item at rowIndex
+  investments.splice(rowIndex, 1);
+
+  // Re-render table and summary
+  renderTable();
+  updateSummary();
+});
