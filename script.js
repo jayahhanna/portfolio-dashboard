@@ -1,5 +1,6 @@
 // Store all investments in an array
 const investments = [];
+const STORAGE_KEY = "portfolioDashboardInvestments";
 
 // Track which row is currently being edited (only one row at a time)
 let editingIndex = null;
@@ -23,6 +24,39 @@ const currentPriceInput = document.getElementById("current-price");
 // Helper: format a number as currency
 function formatCurrency(value) {
   return `$${value.toFixed(2)}`;
+}
+
+// Save current investments array to localStorage
+function saveInvestmentsToStorage() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(investments));
+}
+
+// Load saved investments from localStorage when page starts
+function loadInvestmentsFromStorage() {
+  const savedData = localStorage.getItem(STORAGE_KEY);
+
+  if (!savedData) return;
+
+  try {
+    const parsedData = JSON.parse(savedData);
+
+    if (!Array.isArray(parsedData)) return;
+
+    // Replace current array contents so existing references still work
+    investments.length = 0;
+
+    parsedData.forEach((item) => {
+      investments.push({
+        name: String(item.name || "").trim(),
+        shares: Number(item.shares),
+        purchasePrice: Number(item.purchasePrice),
+        currentPrice: Number(item.currentPrice)
+      });
+    });
+  } catch (error) {
+    // If localStorage data is invalid, clear it to avoid repeated errors
+    localStorage.removeItem(STORAGE_KEY);
+  }
 }
 
 // Validate form/row input before adding or saving an investment
@@ -175,6 +209,9 @@ function saveEditedRow(index) {
     currentPrice: editedCurrentPrice
   };
 
+  // Save updated values after row edit
+  saveInvestmentsToStorage();
+
   editingIndex = null;
   originalRowData = null;
   message.textContent = "";
@@ -222,6 +259,9 @@ form.addEventListener("submit", (event) => {
     currentPrice
   });
 
+  // Save new investment after add
+  saveInvestmentsToStorage();
+
   // Update UI
   renderTable();
   updateSummary();
@@ -257,6 +297,9 @@ portfolioBody.addEventListener("click", (event) => {
     // Remove one item at rowIndex
     investments.splice(rowIndex, 1);
 
+    // Save updated list after delete
+    saveInvestmentsToStorage();
+
     // If deleted row was being edited, reset edit state
     if (editingIndex === rowIndex) {
       editingIndex = null;
@@ -268,3 +311,8 @@ portfolioBody.addEventListener("click", (event) => {
     updateSummary();
   }
 });
+
+// Initial page setup: load saved data, then render table + totals
+loadInvestmentsFromStorage();
+renderTable();
+updateSummary();
