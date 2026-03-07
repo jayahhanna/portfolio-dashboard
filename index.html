@@ -16,87 +16,113 @@
       <p class="welcome-line">Navigate your portfolio with clarity and confidence.</p>
     </header>
 
-    <section class="panel glass-card">
-      <h2>Add Investment</h2>
-      <p id="message" class="message" aria-live="polite"></p>
+    <section class="dashboard-grid">
+      <div class="left-column">
+        <section class="panel glass-card">
+          <h2>Add Investment</h2>
+          <p id="message" class="message" aria-live="polite"></p>
 
-      <form id="investment-form" novalidate>
-        <div class="form-grid">
-          <div class="field">
-            <label for="name">Stock / Investment Name</label>
-            <input type="text" id="name" placeholder="e.g., Apple (AAPL)" />
+          <form id="investment-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="name">Stock / Investment Name</label>
+                <input type="text" id="name" placeholder="e.g., Apple (AAPL)" />
+              </div>
+
+              <div class="field">
+                <label for="shares">Number of Shares</label>
+                <input type="number" id="shares" min="0" step="any" placeholder="e.g., 10" />
+              </div>
+
+              <div class="field">
+                <label for="purchase-price">Purchase Price ($)</label>
+                <input type="number" id="purchase-price" min="0" step="any" placeholder="e.g., 120.50" />
+              </div>
+
+              <div class="field">
+                <label for="current-price">Current Price ($)</label>
+                <input type="number" id="current-price" min="0" step="any" placeholder="e.g., 145.20" />
+              </div>
+
+              <div class="field color-field">
+                <label for="investment-color">Investment Color</label>
+                <div class="color-input-wrap">
+                  <input type="color" id="investment-color" value="#3B82F6" />
+                  <span id="color-code">#3B82F6</span>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="primary-btn">Add Investment</button>
+          </form>
+        </section>
+
+        <section class="panel glass-card table-panel">
+          <h2>Investments</h2>
+          <div class="table-scroll-shell">
+            <div class="table-wrap">
+              <table id="portfolio-table">
+                <thead>
+                  <tr>
+                    <th>Name</th>
+                    <th>Shares</th>
+                    <th>Purchase Price</th>
+                    <th>Current Price</th>
+                    <th>Color</th>
+                    <th>Total Cost</th>
+                    <th>Current Value</th>
+                    <th>Gain / Loss</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="portfolio-body"></tbody>
+              </table>
+            </div>
           </div>
-
-          <div class="field">
-            <label for="shares">Number of Shares</label>
-            <input type="number" id="shares" min="0" step="any" placeholder="e.g., 10" />
-          </div>
-
-          <div class="field">
-            <label for="purchase-price">Purchase Price ($)</label>
-            <input type="number" id="purchase-price" min="0" step="any" placeholder="e.g., 120.50" />
-          </div>
-
-          <div class="field">
-            <label for="current-price">Current Price ($)</label>
-            <input type="number" id="current-price" min="0" step="any" placeholder="e.g., 145.20" />
-          </div>
-        </div>
-
-        <button type="submit" class="primary-btn">Add Investment</button>
-      </form>
-    </section>
-
-    <section class="summary-grid">
-      <article class="summary-card glass-card card-lift">
-        <p class="summary-label">Total Invested</p>
-        <strong id="total-invested" class="summary-value">$0.00</strong>
-      </article>
-
-      <article class="summary-card glass-card card-lift">
-        <p class="summary-label">Current Portfolio Value</p>
-        <strong id="total-current" class="summary-value">$0.00</strong>
-      </article>
-
-      <article class="summary-card glass-card card-lift">
-        <p class="summary-label">Total Gain / Loss</p>
-        <strong id="total-gain-loss" class="summary-value">$0.00</strong>
-      </article>
-    </section>
-
-    <section class="panel glass-card">
-      <h2>Portfolio Allocation</h2>
-      <div class="allocation-wrap">
-        <p id="chart-empty-state" class="chart-empty-state">Add investments to view your allocation chart.</p>
-        <div class="chart-canvas-wrap" id="chart-canvas-wrap">
-          <canvas id="allocation-chart" aria-label="Portfolio allocation chart"></canvas>
-        </div>
+        </section>
       </div>
-    </section>
 
-    <section class="panel glass-card">
-      <h2>Investments</h2>
-      <div class="table-wrap">
-        <table id="portfolio-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Shares</th>
-              <th>Purchase Price</th>
-              <th>Current Price</th>
-              <th>Total Cost</th>
-              <th>Current Value</th>
-              <th>Gain / Loss</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="portfolio-body"></tbody>
-        </table>
-      </div>
+      <aside class="right-column">
+        <section class="summary-grid">
+          <article class="summary-card glass-card card-lift">
+            <p class="summary-label">Total Invested</p>
+            <strong id="total-invested" class="summary-value">$0.00</strong>
+          </article>
+
+          <article class="summary-card glass-card card-lift">
+            <p class="summary-label">Current Portfolio Value</p>
+            <strong id="total-current" class="summary-value">$0.00</strong>
+          </article>
+
+          <article class="summary-card glass-card card-lift">
+            <p class="summary-label">Total Gain / Loss</p>
+            <strong id="total-gain-loss" class="summary-value">$0.00</strong>
+          </article>
+        </section>
+
+        <section class="panel glass-card allocation-panel">
+          <h2>Portfolio Allocation</h2>
+          <div class="allocation-wrap">
+            <p id="chart-empty-state" class="chart-empty-state">Add investments to view your allocation chart.</p>
+
+            <div class="allocation-grid" id="allocation-grid">
+              <div class="chart-canvas-wrap" id="chart-canvas-wrap">
+                <canvas id="allocation-chart" aria-label="Portfolio allocation chart"></canvas>
+              </div>
+
+              <div class="allocation-legend-wrap">
+                <h3>Allocation Breakdown</h3>
+                <ul id="allocation-legend" class="allocation-legend"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
     </section>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
   <script src="script.js"></script>
 </body>
 </html>
