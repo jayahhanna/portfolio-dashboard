@@ -3,27 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Personal Investment Portfolio Dashboard</title>
-
-  <!-- Link to external CSS -->
+  <title>Asset Atlas</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <main class="app">
-    <!-- Dashboard title -->
-    <header class="header-card">
-      <h1>Personal Investment Portfolio Dashboard</h1>
-      <p class="subtitle">Track your investments, values, and gains in one simple place.</p>
+  <div class="bg-glow glow-left"></div>
+  <div class="bg-glow glow-right"></div>
+
+  <main class="app-shell">
+    <header class="hero-card glass-card">
+      <h1>Asset Atlas</h1>
+      <p class="welcome-line">Navigate your portfolio with clarity and confidence.</p>
     </header>
 
-    <!-- Input card -->
-    <section class="card">
+    <section class="panel glass-card">
       <h2>Add Investment</h2>
-
-      <!-- Validation message appears here -->
       <p id="message" class="message" aria-live="polite"></p>
 
-      <!-- Form for new investment -->
       <form id="investment-form" novalidate>
         <div class="form-grid">
           <div class="field">
@@ -51,27 +47,24 @@
       </form>
     </section>
 
-    <!-- Summary card -->
-    <section class="card">
-      <h2>Portfolio Summary</h2>
-      <div class="summary-grid">
-        <div class="summary-item">
-          <span class="label">Total Invested</span>
-          <strong id="total-invested">$0.00</strong>
-        </div>
-        <div class="summary-item">
-          <span class="label">Total Current Value</span>
-          <strong id="total-current">$0.00</strong>
-        </div>
-        <div class="summary-item">
-          <span class="label">Total Portfolio Gain / Loss</span>
-          <strong id="total-gain-loss">$0.00</strong>
-        </div>
-      </div>
+    <section class="summary-grid">
+      <article class="summary-card glass-card card-lift">
+        <p class="summary-label">Total Invested</p>
+        <strong id="total-invested" class="summary-value">$0.00</strong>
+      </article>
+
+      <article class="summary-card glass-card card-lift">
+        <p class="summary-label">Current Portfolio Value</p>
+        <strong id="total-current" class="summary-value">$0.00</strong>
+      </article>
+
+      <article class="summary-card glass-card card-lift">
+        <p class="summary-label">Total Gain / Loss</p>
+        <strong id="total-gain-loss" class="summary-value">$0.00</strong>
+      </article>
     </section>
 
-    <!-- Investments table card -->
-    <section class="card">
+    <section class="panel glass-card">
       <h2>Investments</h2>
       <div class="table-wrap">
         <table id="portfolio-table">
@@ -87,15 +80,12 @@
               <th>Action</th>
             </tr>
           </thead>
-          <tbody id="portfolio-body">
-            <!-- Rows are added with JavaScript -->
-          </tbody>
+          <tbody id="portfolio-body"></tbody>
         </table>
       </div>
     </section>
   </main>
 
-  <!-- Link to external JavaScript -->
   <script src="script.js"></script>
 </body>
 </html>
