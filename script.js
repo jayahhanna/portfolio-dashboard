@@ -50,9 +50,19 @@ colorPickerInput.addEventListener("input", () => {
   colorCodeText.textContent = colorPickerInput.value.toUpperCase();
 });
 
-// Helper: format number as currency
+// Helper: format number with US thousands separators and 2 decimals
+function formatNumber(value) {
+  return Number(value).toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
+// Helper: format number as currency for display only
 function formatCurrency(value) {
-  return `$${value.toFixed(2)}`;
+  const amount = Number(value);
+  const sign = amount < 0 ? "-" : "";
+  return `${sign}$${formatNumber(Math.abs(amount))}`;
 }
 
 // Helper: create a fallback color based on row index
