@@ -65,6 +65,16 @@
     </section>
 
     <section class="panel glass-card">
+      <h2>Portfolio Allocation</h2>
+      <div class="allocation-wrap">
+        <p id="chart-empty-state" class="chart-empty-state">Add investments to view your allocation chart.</p>
+        <div class="chart-canvas-wrap" id="chart-canvas-wrap">
+          <canvas id="allocation-chart" aria-label="Portfolio allocation chart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel glass-card">
       <h2>Investments</h2>
       <div class="table-wrap">
         <table id="portfolio-table">
@@ -86,6 +96,7 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

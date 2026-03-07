@@ -6,6 +6,9 @@ const STORAGE_KEY = "portfolioDashboardInvestments";
 let editingIndex = null;
 let originalRowData = null;
 
+// Keep one chart instance so we can update it instead of recreating many charts
+let allocationChart = null;
+
 // Grab elements we need from the page
 const form = document.getElementById("investment-form");
 const message = document.getElementById("message");
@@ -15,11 +18,28 @@ const totalInvestedEl = document.getElementById("total-invested");
 const totalCurrentEl = document.getElementById("total-current");
 const totalGainLossEl = document.getElementById("total-gain-loss");
 
+const chartCanvas = document.getElementById("allocation-chart");
+const chartEmptyState = document.getElementById("chart-empty-state");
+const chartCanvasWrap = document.getElementById("chart-canvas-wrap");
+
 // Input fields
 const nameInput = document.getElementById("name");
 const sharesInput = document.getElementById("shares");
 const purchasePriceInput = document.getElementById("purchase-price");
 const currentPriceInput = document.getElementById("current-price");
+
+const chartColors = [
+  "#3B82F6",
+  "#0EA5E9",
+  "#14B8A6",
+  "#22C55E",
+  "#EAB308",
+  "#F97316",
+  "#EF4444",
+  "#8B5CF6",
+  "#EC4899",
+  "#06B6D4"
+];
 
 // Helper: format a number as currency
 function formatCurrency(value) {
@@ -143,6 +163,104 @@ function renderTable() {
   });
 }
 
+// Build chart labels and values using current value (shares * current price)
+function getAllocationData() {
+  const labels = [];
+  const values = [];
+
+  investments.forEach((investment) => {
+    const currentValue = investment.shares * investment.currentPrice;
+
+    // Include only positive values in the chart
+    if (currentValue > 0) {
+      labels.push(investment.name);
+      values.push(currentValue);
+    }
+  });
+
+  return { labels, values };
+}
+
+// Create or update the allocation chart based on current portfolio data
+function updateAllocationChart() {
+  if (typeof Chart === "undefined") {
+    return;
+  }
+
+  const { labels, values } = getAllocationData();
+  const hasData = values.length > 0;
+
+  if (!hasData) {
+    chartEmptyState.style.display = "block";
+    chartCanvasWrap.classList.add("is-hidden");
+
+    if (allocationChart) {
+      allocationChart.destroy();
+      allocationChart = null;
+    }
+
+    return;
+  }
+
+  chartEmptyState.style.display = "none";
+  chartCanvasWrap.classList.remove("is-hidden");
+
+  const backgroundColors = labels.map((_, index) => chartColors[index % chartColors.length]);
+
+  if (!allocationChart) {
+    allocationChart = new Chart(chartCanvas, {
+      type: "doughnut",
+      data: {
+        labels,
+        datasets: [
+          {
+            data: values,
+            backgroundColor: backgroundColors,
+            borderColor: "#ffffff",
+            borderWidth: 2,
+            hoverOffset: 8
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: "#334155",
+              usePointStyle: true,
+              pointStyle: "circle",
+              boxWidth: 10,
+              padding: 18,
+              font: {
+                size: 12
+              }
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const value = context.raw;
+                const total = context.dataset.data.reduce((sum, item) => sum + item, 0);
+                const percentage = ((value / total) * 100).toFixed(1);
+                return `${context.label}: ${formatCurrency(value)} (${percentage}%)`;
+              }
+            }
+          }
+        }
+      }
+    });
+  } else {
+    allocationChart.data.labels = labels;
+    allocationChart.data.datasets[0].data = values;
+    allocationChart.data.datasets[0].backgroundColor = backgroundColors;
+    allocationChart.update();
+  }
+}
+
 // Recalculate and display summary totals
 function updateSummary() {
   let totalInvested = 0;
@@ -162,6 +280,9 @@ function updateSummary() {
   // Color summary gain/loss
   totalGainLossEl.classList.remove("gain", "loss");
   totalGainLossEl.classList.add(totalGainLoss >= 0 ? "gain" : "loss");
+
+  // Keep chart in sync with any portfolio changes
+  updateAllocationChart();
 }
 
 // Clear form fields after successful add
@@ -312,7 +433,7 @@ portfolioBody.addEventListener("click", (event) => {
   }
 });
 
-// Initial page setup: load saved data, then render table + totals
+// Initial page setup: load saved data, then render table + totals + chart
 loadInvestmentsFromStorage();
 renderTable();
 updateSummary();

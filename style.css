@@ -209,6 +209,33 @@ h2 {
   font-size: clamp(1.05rem, 2.1vw, 1.35rem);
 }
 
+.allocation-wrap {
+  border: 1px solid #e1e8f2;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.76);
+  min-height: 340px;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+}
+
+.chart-empty-state {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.95rem;
+}
+
+.chart-canvas-wrap {
+  width: 100%;
+  max-width: 760px;
+  height: 300px;
+}
+
+.chart-canvas-wrap.is-hidden {
+  display: none;
+}
+
 .table-wrap {
   overflow-x: auto;
   border: 1px solid #e1e8f2;
@@ -330,5 +357,13 @@ tbody tr:hover {
 
   .hero-card h1 {
     font-size: clamp(1.55rem, 7vw, 2rem);
+  }
+
+  .allocation-wrap {
+    min-height: 300px;
+  }
+
+  .chart-canvas-wrap {
+    height: 250px;
   }
 }
