@@ -1,19 +1,20 @@
 :root {
-  --bg-main: #eef1f7;
-  --bg-secondary: #f8f9fc;
+  --bg-main: #ecf2fb;
+  --bg-secondary: #f8fbff;
   --ink: #172132;
   --muted: #5b6c84;
   --line: #d9e1ec;
   --accent: #1b84ff;
   --accent-deep: #0f5dc1;
-  --card-tint: rgba(255, 255, 255, 0.72);
-  --card-border: rgba(255, 255, 255, 0.78);
+  --card-bg: #ffffff;
+  --card-border: #e5ebf4;
   --gain: #14803a;
   --loss: #d42335;
-  --radius-xl: 24px;
-  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
   --radius-md: 12px;
-  --shadow-soft: 0 10px 30px rgba(20, 35, 62, 0.08);
+  --shadow-soft: 0 12px 30px rgba(16, 34, 64, 0.08);
+  --shadow-card: 0 8px 22px rgba(16, 34, 64, 0.09);
 }
 
 * {
@@ -26,66 +27,71 @@ body {
   color: var(--ink);
   font-family: "SF Pro Text", "Segoe UI", system-ui, -apple-system, sans-serif;
   background:
-    radial-gradient(circle at 15% 18%, #ffffff 0%, transparent 30%),
-    radial-gradient(circle at 88% 12%, #e6efff 0%, transparent 34%),
-    linear-gradient(160deg, var(--bg-main) 0%, var(--bg-secondary) 55%, #e9eef8 100%);
+    radial-gradient(circle at 8% 10%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0) 28%),
+    radial-gradient(circle at 90% 6%, rgba(214, 232, 255, 0.65) 0%, rgba(214, 232, 255, 0) 36%),
+    linear-gradient(160deg, var(--bg-main) 0%, var(--bg-secondary) 56%, #eef5ff 100%);
   overflow-x: hidden;
 }
 
-/* Decorative glows kept in DOM but hidden to avoid layout side-effects */
-.bg-glow {
-  display: none;
+/* Sticky fintech-style top bar */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  height: 68px;
+  border-bottom: 1px solid #dce5f1;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4fc 100%);
+  box-shadow: 0 4px 16px rgba(16, 34, 64, 0.08);
+}
+
+.top-header-inner {
+  width: min(1320px, 94%);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-left {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.brand-right {
+  font-size: 0.92rem;
+  color: #4b607d;
+  font-weight: 600;
 }
 
 .app-shell {
   width: min(1320px, 94%);
-  margin: 24px auto 34px;
+  margin: 20px auto 34px;
   display: grid;
   gap: 16px;
   min-width: 0;
 }
 
 .glass-card {
-  background: var(--card-tint);
+  background: var(--card-bg);
   border: 1px solid var(--card-border);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
-.hero-card,
 .panel,
 .summary-card {
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-card);
 }
 
-.hero-card,
 .panel {
   padding: 20px;
   min-width: 0;
   width: 100%;
 }
 
-.hero-card {
-  background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(250, 252, 255, 0.6)),
-    var(--card-tint);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-}
-
-.hero-card h1 {
-  margin: 0;
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  letter-spacing: 0.01em;
-}
-
-.welcome-line {
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 0.98rem;
-}
-
-/* Required strict 2-column dashboard grid */
+/* Strict two-column layout preserved */
 .dashboard-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 400px;
@@ -94,7 +100,6 @@ body {
   min-width: 0;
 }
 
-/* Required left-column sizing */
 .left-column {
   min-width: 0;
   width: 100%;
@@ -102,7 +107,6 @@ body {
   gap: 16px;
 }
 
-/* Required right-column sizing */
 .right-column {
   min-width: 0;
   width: 100%;
@@ -112,7 +116,6 @@ body {
   gap: 16px;
 }
 
-/* Ensure all major children are contained */
 .left-column > *,
 .right-column > *,
 .panel > *,
@@ -122,7 +125,6 @@ body {
   box-sizing: border-box;
 }
 
-/* Required: right column children must never exceed parent width */
 .right-column .summary-grid,
 .right-column .summary-card,
 .right-column .allocation-panel,
@@ -179,7 +181,7 @@ h3 {
   width: 100%;
   border: 1px solid #d6e0ec;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.9);
+  background: #ffffff;
   padding: 9px 11px;
   font-size: 0.92rem;
   color: var(--ink);
@@ -208,7 +210,7 @@ h3 {
   gap: 10px;
   border: 1px solid #d6e0ec;
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.9);
+  background: #ffffff;
   padding: 7px 9px;
   min-height: 42px;
   width: 100%;
@@ -267,7 +269,7 @@ h3 {
 .allocation-wrap {
   border: 1px solid #e1e8f2;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.76);
+  background: #ffffff;
   min-height: 360px;
   padding: 12px;
 }
@@ -301,7 +303,7 @@ h3 {
 .allocation-legend-wrap {
   border: 1px solid #e6ebf4;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.75);
+  background: #fdfefe;
   padding: 10px;
   max-height: 260px;
 }
@@ -324,7 +326,7 @@ h3 {
   border: 1px solid #ecf1f8;
   border-radius: 10px;
   padding: 7px 8px;
-  background: rgba(255, 255, 255, 0.8);
+  background: #ffffff;
   min-width: 0;
 }
 
@@ -348,13 +350,13 @@ h3 {
   font-weight: 700;
 }
 
-/* Required internal table scrolling */
+/* Left table keeps internal scrolling */
 .table-scroll-shell {
   max-height: 420px;
   overflow: hidden;
   border: 1px solid #e1e8f2;
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.76);
+  background: #ffffff;
   min-width: 0;
 }
 
@@ -453,7 +455,6 @@ tbody tr:nth-child(even) {
   font-weight: 700;
 }
 
-/* Required mobile stacking under 900px */
 @media (max-width: 900px) {
   .dashboard-grid {
     grid-template-columns: 1fr;
@@ -480,13 +481,17 @@ tbody tr:nth-child(even) {
     margin-top: 16px;
   }
 
+  .top-header-inner {
+    width: 95%;
+  }
+
   .hero-card,
   .panel {
     padding: 16px;
   }
 
-  .hero-card h1 {
-    font-size: clamp(1.55rem, 7vw, 2rem);
+  .brand-right {
+    font-size: 0.86rem;
   }
 
   .chart-canvas-wrap {
